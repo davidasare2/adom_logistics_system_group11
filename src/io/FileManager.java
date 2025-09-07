@@ -1,9 +1,9 @@
 package io;
 
 import datastructures.*;
-import model.*;
-
 import java.io.*;
+import model.*;
+import model.Delivery.Delivery;
 
 public class FileManager {
     public MyBinarySearchTree loadVehicles(String fileName) {
@@ -44,16 +44,20 @@ public class FileManager {
         return drivers;
     }
 
-    public MyLinkedList loadDeliveries(String fileName) {
-        MyLinkedList deliveries = new MyLinkedList();
+    public MyQueue loadDeliveries(String fileName) {
+        MyQueue deliveries = new MyQueue();
         try (BufferedReader reader = new BufferedReader(new FileReader(getResourcePath(fileName)))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(",");
                 if (parts.length == 7) {
+                    // Trim all fields to remove extra spaces
+                    for (int i = 0; i < parts.length; i++) {
+                        parts[i] = parts[i].trim();
+                    }
                     Delivery delivery = new Delivery(parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]);
                     delivery.updateStatus(parts[6]);
-                    deliveries.addLast(delivery);
+                    deliveries.enqueue(delivery);
                 }
             }
         } catch (IOException e) {
@@ -78,7 +82,7 @@ public class FileManager {
         }
     }
 
-    public void saveDeliveries(MyLinkedList deliveries, String fileName) {
+    public void saveDeliveries(MyQueue deliveries, String fileName) {
         try (FileWriter writer = new FileWriter(getResourcePath(fileName))) {
             writer.write(deliveries.toString());
         } catch (IOException e) {
@@ -97,7 +101,7 @@ public class FileManager {
     }
 
     private String getResourcePath(String fileName) {
-        File file = new File("data/" + fileName);
+        File file = new File("out/production/AdomLogisticsSystem/" + fileName);
         if (!file.exists()) {
             try {
                 file.getParentFile().mkdirs();

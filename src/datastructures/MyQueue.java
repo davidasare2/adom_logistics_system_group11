@@ -1,7 +1,5 @@
 package datastructures;
 
-import model.Driver;
-
 public class MyQueue {
     public MyLinkedList list;
 
@@ -26,8 +24,8 @@ public class MyQueue {
         return list.isEmpty();
     }
 
-    public Driver find(String id) {
-        return (Driver) list.find(id);
+    public Object find(String id) {
+        return list.find(id);
     }
 
     @Override

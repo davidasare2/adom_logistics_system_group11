@@ -1,4 +1,4 @@
-package model;
+package model.Delivery;
 
 public class Delivery {
     private String packageId;

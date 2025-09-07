@@ -1,15 +1,16 @@
 package main;
 
 import datastructures.*;
-import model.*;
 import io.FileManager;
 import java.util.Scanner;
+import model.*;
+import model.Delivery.Delivery;
 
 public class FleetManagementSystem {
     private static FileManager fileManager = new FileManager();
     private static MyBinarySearchTree vehicles = fileManager.loadVehicles("vehicles.txt");
     private static MyQueue drivers = fileManager.loadDrivers("drivers.txt");
-    private static MyLinkedList deliveries = fileManager.loadDeliveries("deliveries.txt");
+    private static MyQueue deliveries = fileManager.loadDeliveries("deliveries.txt");
     private static MyMinHeap maintenanceHeap = new MyMinHeap(100);
     private static MyArray vehicleArray = new MyArray(100);
     private static Menu menu = new Menu();
@@ -50,10 +51,14 @@ public class FleetManagementSystem {
                     break;
                 case 6:
                     fileManager.saveVehicles(vehicles, "vehicles.txt");
+                    System.out.println("Vehicles saved to vehicles.txt");
                     fileManager.saveDrivers(drivers, "drivers.txt");
+                    System.out.println("Drivers saved to drivers.txt");
                     fileManager.saveDeliveries(deliveries, "deliveries.txt");
+                    System.out.println("Deliveries saved to deliveries.txt");
                     fileManager.saveMaintenance(vehicles, "maintenance.txt");
-                    System.out.println("Data saved. Exiting...");
+                    System.out.println("Maintenance saved to maintenance.txt");
+                    System.out.println("All data saved. Exiting...");
                     scanner.close();
                     return;
                 default:
@@ -88,7 +93,7 @@ public class FleetManagementSystem {
                             maintenanceHeap.insert(vehicle);
                             vehicleArray.add(vehicle);
                             fileManager.saveVehicles(vehicles, "vehicles.txt");
-                            System.out.println("Vehicle added with ID: " + regNum);
+                            System.out.println("Vehicle added with ID: " + regNum + " and saved to vehicles.txt");
                         } catch (NumberFormatException e) {
                             System.out.println("Invalid mileage or fuelUsage format.");
                         }
@@ -103,7 +108,7 @@ public class FleetManagementSystem {
                     if (removed != null) {
                         fileManager.saveVehicles(vehicles, "vehicles.txt");
                         loadHeapAndArray(vehicles, maintenanceHeap, vehicleArray);
-                        System.out.println("Vehicle removed.");
+                        System.out.println("Vehicle removed and saved to vehicles.txt");
                     } else {
                         System.out.println("Vehicle not found.");
                     }
@@ -149,7 +154,7 @@ public class FleetManagementSystem {
                             Driver driver = new Driver(driverId, driverData[0], Double.parseDouble(driverData[1]), Integer.parseInt(driverData[2]));
                             drivers.enqueue(driver);
                             fileManager.saveDrivers(drivers, "drivers.txt");
-                            System.out.println("Driver added with ID: " + driverId);
+                            System.out.println("Driver added with ID: " + driverId + " and saved to drivers.txt");
                         } catch (NumberFormatException e) {
                             System.out.println("Invalid proximity or experience format.");
                         }
@@ -159,7 +164,7 @@ public class FleetManagementSystem {
                     break;
                 case 2:
                     System.out.print("Enter packageId to assign driver: ");
-                    String packageIdAssign = scanner.nextLine();
+                    String packageIdAssign = scanner.nextLine().trim();
                     Delivery deliveryAssign = (Delivery) deliveries.find(packageIdAssign);
                     if (deliveryAssign != null) {
                         Driver driver = findAvailableDriver(deliveryAssign.getOrigin());
@@ -173,7 +178,7 @@ public class FleetManagementSystem {
                                 fileManager.saveDeliveries(deliveries, "deliveries.txt");
                                 fileManager.saveVehicles(vehicles, "vehicles.txt");
                                 fileManager.saveDrivers(drivers, "drivers.txt");
-                                System.out.println("Driver " + driver.getName() + " assigned (proximity: " + driver.getProximity() + " km).");
+                                System.out.println("Driver " + driver.getName() + " assigned (proximity: " + driver.getProximity() + " km) and data saved.");
                             } else {
                                 System.out.println("Vehicle not found for delivery.");
                             }
@@ -231,9 +236,9 @@ public class FleetManagementSystem {
                     if (deliveryData.length == 5) {
                         String packageId = idGenerator.generatePackageId();
                         Delivery newDelivery = new Delivery(packageId, deliveryData[0], deliveryData[1], deliveryData[2], deliveryData[3], deliveryData[4]);
-                        deliveries.addLast(newDelivery);
+                        deliveries.enqueue(newDelivery);
                         if (!deliveryData[3].isEmpty() && !deliveryData[3].equals("None")) {
-                            Driver driver = drivers.find(deliveryData[3]);
+                            Driver driver = (Driver) drivers.find(deliveryData[3]);
                             if (driver != null && driver.isAvailable()) {
                                 driver.setAvailable(false);
                                 fileManager.saveDrivers(drivers, "drivers.txt");
@@ -242,7 +247,7 @@ public class FleetManagementSystem {
                             }
                         }
                         fileManager.saveDeliveries(deliveries, "deliveries.txt");
-                        System.out.println("Delivery added with ID: " + packageId);
+                        System.out.println("Delivery added with ID: " + packageId + " and saved to deliveries.txt");
                     } else {
                         System.out.println("Invalid input format.");
                     }
@@ -257,7 +262,7 @@ public class FleetManagementSystem {
                             statusDelivery.updateStatus(statusData[1]);
                             String driverId = statusDelivery.getDriverId();
                             if (driverId != null && !driverId.isEmpty()) {
-                                Driver driver = drivers.find(driverId);
+                                Driver driver = (Driver) drivers.find(driverId);
                                 if (driver != null) {
                                     if (statusData[1].equals("Delivered") || statusData[1].equals("Cancelled")) {
                                         driver.setAvailable(true);
@@ -311,7 +316,7 @@ public class FleetManagementSystem {
                             if (vehicle != null) {
                                 vehicle.addMaintenance(maintenanceData[1], maintenanceData[2], Double.parseDouble(maintenanceData[3]));
                                 fileManager.saveMaintenance(vehicles, "maintenance.txt");
-                                System.out.println("Maintenance record added.");
+                                System.out.println("Maintenance record added and saved to maintenance.txt");
                             } else {
                                 System.out.println("Vehicle not found.");
                             }
